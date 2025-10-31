@@ -1,0 +1,56 @@
+#include <vector>
+#include <queue>
+#include <iostream>
+using namespace std;
+
+vector<double> runningMedian(vector<int> numbers){
+    vector<double> medians;
+    priority_queue<int> lowerHalf; // max heap
+    priority_queue<int, vector<int>, greater<int>> upperHalf; // min heap
+
+    for (int num : numbers) {
+        if (lowerHalf.empty() || num <= lowerHalf.top()){
+            lowerHalf.push(num);
+        } else {
+            upperHalf.push(num);
+        }
+
+        // balance heaps
+        if (lowerHalf.size() > upperHalf.size() + 1){
+            upperHalf.push(lowerHalf.top());
+            lowerHalf.pop();
+        } else if (upperHalf.size() > lowerHalf.size()) {
+            lowerHalf.push(upperHalf.top());
+            upperHalf.pop();
+        }
+
+        double med;
+        if (lowerHalf.size() == upperHalf.size()) {
+            med = (lowerHalf.top() + upperHalf.top()) / 2.0;
+        } else {
+            med = lowerHalf.top();
+        }
+
+        med = ((int)(med * 10 + 0.5)) / 10.0; // round to 1 decimal
+        medians.push_back(med);
+    }
+
+    return medians;
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> numbers(n);
+    for (int i = 0; i < n; i++) {
+        cin >> numbers[i];
+    }
+
+    vector<double> medians = runningMedian(numbers);
+
+    for (double m : medians) {
+        cout << m << "\n";
+    }
+
+    return 0;
+}
